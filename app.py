@@ -3,6 +3,7 @@ import streamlit as st
 import pandas as pd
 import numpy as np
 import pickle
+from pathlib import Path
 
 st.set_page_config(
     page_title="Loan Approval Predictor",
@@ -12,7 +13,7 @@ st.set_page_config(
 
 @st.cache_resource
 def load_model():
-    with open("loan_model_package.pkl", "rb") as file:
+    with open(Path(__file__).resolve().parent / "loan_model_package.pkl", "rb") as file:
         return pickle.load(file)
 
 pkg = load_model()
@@ -113,8 +114,8 @@ if st.button("Predict Loan Approval", type="primary"):
     }])
 
     # Use the preprocessing objects saved during training.
-    numeric_cols = pkg["numeric_columns"]
-    categorical_cols = pkg["categorical_columns"]
+    numeric_cols = pkg["numeric_cols"]
+    categorical_cols = pkg["categorical_cols"]
 
     applicant[numeric_cols] = pkg["num_imputer"].transform(
         applicant[numeric_cols]
@@ -124,14 +125,6 @@ if st.button("Predict Loan Approval", type="primary"):
         applicant[categorical_cols]
     )
 
-    encoded = pd.get_dummies(
-        applicant,
-        columns=categorical_cols,
-        drop_first=True,
-        dtype=int
-    )
-
-    
     # Preserve all categorical levels from model training
     for col in categorical_cols:
         applicant[col] = pd.Categorical(
